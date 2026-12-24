@@ -103,7 +103,8 @@ jobs:
 
       - name: Skip pylibfdt host module build
         working-directory: uboot-mt7621
-        run: sed -i 's|^subdir-$(CONFIG_PYLIBFDT) += pylibfdt|# disabled: pylibfdt needs host python2, not required for u-boot build|' scripts/dtc/Makefile
+        run: |
+          sed -i 's|^subdir-$(CONFIG_PYLIBFDT) += pylibfdt|# disabled pylibfdt needs host python2 and is not required for u-boot build|' scripts/dtc/Makefile
 
       - name: Compile
         working-directory: uboot-mt7621
