@@ -89,15 +89,7 @@ jobs:
       - name: Install essential packages
         run: |
           sudo apt-get update
-          sudo apt-get install swig
-          echo 'switch to python2 as default'
-          sudo rm /usr/bin/python
-          wget https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tar.xz
-          tar -xJf Python-2.7.18.tar.xz
-          cd Python-2.7.18
-          ./configure && sudo make && sudo make install
-          sudo ln -sf /usr/local/bin/python2.7 /usr/bin/python
-          sudo ln -sf /usr/local/bin/python2.7 /usr/local/bin/python
+          sudo apt-get install -y swig
 
       - name: Download OpenWrt toolchain
         run: |
@@ -108,6 +100,10 @@ jobs:
         if:  ${{ inputs.oldparam }}
         working-directory: uboot-mt7621
         run: sed -i 's/0x0C000000/0x0A000000/g' ./arch/mips/mach-mt7621/dramc-legacy/dramc.S
+
+      - name: Skip pylibfdt host module build
+        working-directory: uboot-mt7621
+        run: sed -i 's|^subdir-$(CONFIG_PYLIBFDT) += pylibfdt|# disabled: pylibfdt needs host python2, not required for u-boot build|' scripts/dtc/Makefile
 
       - name: Compile
         working-directory: uboot-mt7621
