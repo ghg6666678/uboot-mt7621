@@ -76,7 +76,7 @@ on:
 jobs:
   build:
     name: Build MT7621 u-boot
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
        fail-fast: False
 
@@ -90,6 +90,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y swig
+          echo 'switch to python2 as default'
+          sudo rm -f /usr/bin/python /usr/bin/python2
+          wget https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tar.xz
+          tar -xJf Python-2.7.18.tar.xz
+          cd Python-2.7.18
+          ./configure && sudo make && sudo make install
+          sudo ln -sf /usr/local/bin/python2.7 /usr/bin/python
+          sudo ln -sf /usr/local/bin/python2.7 /usr/bin/python2
 
       - name: Download OpenWrt toolchain
         run: |
@@ -100,11 +108,6 @@ jobs:
         if:  ${{ inputs.oldparam }}
         working-directory: uboot-mt7621
         run: sed -i 's/0x0C000000/0x0A000000/g' ./arch/mips/mach-mt7621/dramc-legacy/dramc.S
-
-      - name: Skip pylibfdt host module build
-        working-directory: uboot-mt7621
-        run: |
-          sed -i 's|^subdir-$(CONFIG_PYLIBFDT) += pylibfdt|# disabled pylibfdt needs host python2 and is not required for u-boot build|' scripts/dtc/Makefile
 
       - name: Compile
         working-directory: uboot-mt7621
